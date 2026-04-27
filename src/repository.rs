@@ -1,3 +1,4 @@
+// src\repository.rs
 use sqlx::SqlitePool;
 use crate::models::{Product, CreateProduct, CreateCategory, Category};
 

@@ -1,3 +1,4 @@
+// src\handlers.rs
 use axum::{extract::{State, Path}, http::StatusCode, Json};
 use sqlx::SqlitePool;
 use crate::{models::{CreateProduct, Product, UpdateStock, CreateCategory, Category}, repository};
@@ -6,10 +7,11 @@ use crate::{models::{CreateProduct, Product, UpdateStock, CreateCategory, Catego
 pub async fn list_categories(
     State(pool): State<SqlitePool>,
 ) -> Result<Json<Vec<Category>>, (StatusCode, String)> {
-    match repository::get_all_categories(&pool).await {
-        Ok(categories) => Ok(Json(categories)),
-        Err(e) => Err((StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
-    }
+    let categories = repository::get_all_categories(&pool)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    
+    Ok(Json(categories))
 }
 
 
@@ -26,10 +28,11 @@ pub async fn add_category(
 pub async fn list_products(
     State(pool): State<SqlitePool>,
 ) -> Result<Json<Vec<Product>>, (StatusCode, String)> {
-    match repository::get_all_products(&pool).await {
-        Ok(products) => Ok(Json(products)),
-        Err(e) => Err((StatusCode::INTERNAL_SERVER_ERROR, e.to_string())),
-    }
+    let products = repository::get_all_products(&pool)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    
+    Ok(Json(products))
 }
 
 pub async fn add_product(

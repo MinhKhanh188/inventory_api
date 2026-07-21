@@ -1,7 +1,7 @@
-// src\models.rs
 use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, FromRow)]
 pub struct Product {
     pub id: i64,
     pub name: String,
@@ -20,10 +20,10 @@ pub struct CreateProduct {
 
 #[derive(Deserialize)]
 pub struct UpdateStock {
-    pub amount: i64, // Positive to add stock, negative to subtract
+    pub amount: i64,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, FromRow)]
 pub struct Category {
     pub id: i64,
     pub name: String,

@@ -1,4 +1,3 @@
-// src\main.rs
 use axum::{routing::{get, post, put}, Router};
 use sqlx::sqlite::SqlitePoolOptions;
 use std::net::SocketAddr;
@@ -10,30 +9,54 @@ mod handlers;
 
 #[tokio::main]
 async fn main() {
-    // Load environment variables from .env
     dotenv().ok();
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
 
-    // Initialize the database connection pool
     let pool = SqlitePoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
         .await
         .expect("Failed to create pool");
 
-    // Build the application routing
+    sqlx::query(
+        r#"CREATE TABLE IF NOT EXISTS categories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE
+        )"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("Failed to create categories table");
+
+    sqlx::query(
+        r#"CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            category_id INTEGER,
+            price REAL NOT NULL,
+            stock INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (category_id) REFERENCES categories(id)
+        )"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("Failed to create products table");
+
     let app = Router::new()
         .route("/products", get(handlers::list_products))
         .route("/products", post(handlers::add_product))
-        .route("/products/:id/stock", put(handlers::adjust_stock))
+        .route("/products/{id}/stock", put(handlers::adjust_stock))
         .route("/categories", get(handlers::list_categories))
         .route("/categories", post(handlers::add_category))
-        .with_state(pool); // Inject the DB pool into the application state
+        .with_state(pool);
 
-    // Start the server
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+    let port: u16 = std::env::var("PORT")
+        .unwrap_or_else(|_| "3123".to_string())
+        .parse()
+        .expect("PORT must be a valid u16");
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
     println!("Server running on http://{}", addr);
-    
+
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }

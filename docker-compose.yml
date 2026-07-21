@@ -1,0 +1,10 @@
+services:
+  inventory_api:
+    build: .
+    container_name: inventory_api
+    ports:
+      - "80:3123"
+    environment:
+      PORT: 3123
+      DATABASE_URL: sqlite:///app/inventory.db?mode=rwc
+    restart: unless-stopped

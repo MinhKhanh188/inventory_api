@@ -1,0 +1,9 @@
+target/
+inventory.db
+.env
+.git/
+.gitignore
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.md

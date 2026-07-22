@@ -42,6 +42,8 @@ async fn main() {
     .await
     .expect("Failed to create products table");
 
+    seed_data(&pool).await;
+
     let app = Router::new()
         .route("/products", get(handlers::list_products))
         .route("/products", post(handlers::add_product))
@@ -59,4 +61,57 @@ async fn main() {
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn seed_data(pool: &sqlx::SqlitePool) {
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO categories (id, name) VALUES (1, 'Electronics')"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO categories (id, name) VALUES (2, 'Books')"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO categories (id, name) VALUES (3, 'Clothing')"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO products (id, name, category_id, price, stock) VALUES (1, 'Laptop', 1, 999.99, 10)"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO products (id, name, category_id, price, stock) VALUES (2, 'Smartphone', 1, 699.99, 25)"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO products (id, name, category_id, price, stock) VALUES (3, 'Rust Programming Book', 2, 49.99, 50)"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    sqlx::query(
+        r#"INSERT OR IGNORE INTO products (id, name, category_id, price, stock) VALUES (4, 'T-Shirt', 3, 19.99, 100)"#,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+
+    println!("Seed data initialized");
 }
